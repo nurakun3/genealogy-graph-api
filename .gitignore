@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+/bin/
+/api
+*.test
+coverage*.out
+*.zip
+.DS_Store
+.idea/
+.vscode/
