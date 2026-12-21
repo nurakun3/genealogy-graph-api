@@ -57,7 +57,7 @@ func TestFamilyChain(t *testing.T) {
 		{"duplicate", 0, 1, 2, ErrInvalid}, {"self", 0, 2, 2, ErrInvalid}, {"cycle", 0, 3, 1, ErrInvalid},
 		{"missing parent", 0, 9, 2, ErrMissing}, {"missing child", 0, 1, 9, ErrMissing},
 		{"update duplicate", 1, 2, 3, ErrInvalid}, {"update cycle", 1, 3, 2, ErrInvalid},
-		{"missing relationship", 99, 1, 4, ErrMissing},
+		{"missing relationship", 99, 1, 4, ErrMissing}, {"missing relationship with existing pair", 99, 1, 2, ErrMissing},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := service.SaveRelationship(ctx, tc.id, tc.parent, tc.child)

@@ -90,18 +90,22 @@ func (s *Service) SaveRelationship(ctx context.Context, id, parent, child int64)
 		}
 		children := make(map[int64][]int64)
 		found := id == 0
+		duplicate := false
 		for _, edge := range edges {
 			if edge.ID == id {
 				found = true
 				continue
 			}
 			if edge.ParentID == parent && edge.ChildID == child {
-				return Invalid("такая связь уже существует")
+				duplicate = true
 			}
 			children[edge.ParentID] = append(children[edge.ParentID], edge.ChildID)
 		}
 		if !found {
 			return ErrMissing
+		}
+		if duplicate {
+			return Invalid("такая связь уже существует")
 		}
 		if reachable(children, child, parent) {
 			return Invalid("связь образует цикл")
