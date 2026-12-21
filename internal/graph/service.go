@@ -130,3 +130,6 @@ func reachable(children map[int64][]int64, from, to int64) bool {
 	}
 	return false
 }
+
+func (p Person) ResourceID() int64       { return p.ID }
+func (e Relationship) ResourceID() int64 { return e.ID }
