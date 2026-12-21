@@ -2,7 +2,10 @@ module genealogy
 
 go 1.22
 
-require github.com/jackc/pgx/v5 v5.7.2
+require (
+	github.com/jackc/pgx/v5 v5.7.2
+	github.com/swaggo/files/v2 v2.0.2
+)
 
 require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect

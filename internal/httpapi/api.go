@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"genealogy/docs"
 	"genealogy/internal/graph"
 )
 
@@ -109,6 +110,7 @@ func methods(mux *http.ServeMux, path, allow string) {
 
 func New(s Service) http.Handler {
 	mux := http.NewServeMux()
+	docs.Register(mux)
 	mount(mux, "/api/people", s.People, s.Person, s.DeletePerson, personDTO, func(ctx context.Context, id int64, p personInput) (graph.Person, error) {
 		return s.SavePerson(ctx, id, p.Name)
 	})

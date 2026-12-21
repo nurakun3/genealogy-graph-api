@@ -3,21 +3,34 @@
   "info": {
     "title": "Genealogy Graph API",
     "version": "1.0.0",
-    "description": "Связь направлена от родителя к ребёнку. При удалении человека удаляются его связи. Тело запроса ограничено 32 КиБ."
+    "description": "Сервис ведения семейных деревьев и родственных связей. Связь направлена от родителя к ребёнку. При удалении человека каскадно удаляются его связи. Тело запроса ограничено 32 КиБ."
   },
   "servers": [
     {
-      "url": "http://127.0.0.1:8080",
-      "description": "Локальный запуск"
+      "url": "/",
+      "description": "Текущий сервер"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Люди",
+      "description": "Создание, просмотр, переименование и удаление карточек людей"
     },
     {
-      "url": "http://127.0.0.1:8081",
-      "description": "Docker Compose"
+      "name": "Родственные связи",
+      "description": "Управление связями «родитель — ребёнок» с защитой от дубликатов и циклов"
+    },
+    {
+      "name": "Родственники и предки",
+      "description": "Поиск родителей, детей и всех предков человека через поколения"
     }
   ],
   "paths": {
     "/api/people": {
       "get": {
+        "tags": [
+          "Люди"
+        ],
         "summary": "Получить список людей",
         "responses": {
           "200": {
@@ -33,45 +46,19 @@
               }
             }
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       },
       "post": {
+        "tags": [
+          "Люди"
+        ],
         "summary": "Добавить человека",
-        "responses": {
-          "201": {
-            "description": "Запись создана",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Person"
-                }
-              }
-            },
-            "headers": {
-              "Location": {
-                "description": "Путь к созданному ресурсу",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error400"
-          },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
-          "405": {
-            "$ref": "#/components/responses/Error405"
-          }
-        },
         "requestBody": {
           "required": true,
           "content": {
@@ -80,6 +67,36 @@
                 "$ref": "#/components/schemas/PersonInput"
               }
             }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Запись создана",
+            "headers": {
+              "Location": {
+                "description": "Путь к созданному ресурсу",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/people/1"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "405": {
+            "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       }
@@ -91,7 +108,10 @@
         }
       ],
       "get": {
-        "summary": "Получить человека",
+        "tags": [
+          "Люди"
+        ],
+        "summary": "Получить человека по ID",
         "responses": {
           "200": {
             "description": "Запись",
@@ -109,16 +129,29 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       },
       "put": {
-        "summary": "Изменить человека",
+        "tags": [
+          "Люди"
+        ],
+        "summary": "Изменить имя человека",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonInput"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Обновлённая запись",
@@ -136,26 +169,19 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PersonInput"
-              }
-            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       },
       "delete": {
-        "summary": "Удалить человека",
+        "tags": [
+          "Люди"
+        ],
+        "summary": "Удалить человека и его связи",
         "responses": {
           "204": {
             "description": "Запись удалена"
@@ -166,17 +192,20 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       }
     },
     "/api/relationships": {
       "get": {
+        "tags": [
+          "Родственные связи"
+        ],
         "summary": "Получить список связей",
         "responses": {
           "200": {
@@ -192,31 +221,45 @@
               }
             }
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       },
       "post": {
-        "summary": "Добавить связь",
+        "tags": [
+          "Родственные связи"
+        ],
+        "summary": "Добавить связь «родитель — ребёнок»",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationshipInput"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Запись создана",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Relationship"
-                }
-              }
-            },
             "headers": {
               "Location": {
                 "description": "Путь к созданному ресурсу",
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "example": "/api/relationships/1"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relationship"
                 }
               }
             }
@@ -227,21 +270,11 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RelationshipInput"
-              }
-            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       }
@@ -253,7 +286,10 @@
         }
       ],
       "get": {
-        "summary": "Получить связь",
+        "tags": [
+          "Родственные связи"
+        ],
+        "summary": "Получить связь по ID",
         "responses": {
           "200": {
             "description": "Запись",
@@ -271,16 +307,29 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       },
       "put": {
+        "tags": [
+          "Родственные связи"
+        ],
         "summary": "Изменить связь",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelationshipInput"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Обновлённая запись",
@@ -298,25 +347,18 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RelationshipInput"
-              }
-            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       },
       "delete": {
+        "tags": [
+          "Родственные связи"
+        ],
         "summary": "Удалить связь",
         "responses": {
           "204": {
@@ -328,11 +370,11 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       }
@@ -344,7 +386,10 @@
         }
       ],
       "get": {
-        "summary": "Получить родителей",
+        "tags": [
+          "Родственники и предки"
+        ],
+        "summary": "Получить родителей человека",
         "responses": {
           "200": {
             "description": "Люди без повторов по возрастанию ID",
@@ -365,11 +410,11 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       }
@@ -381,7 +426,10 @@
         }
       ],
       "get": {
-        "summary": "Получить детей",
+        "tags": [
+          "Родственники и предки"
+        ],
+        "summary": "Получить детей человека",
         "responses": {
           "200": {
             "description": "Люди без повторов по возрастанию ID",
@@ -402,11 +450,11 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       }
@@ -418,10 +466,13 @@
         }
       ],
       "get": {
-        "summary": "Получить всех предков",
+        "tags": [
+          "Родственники и предки"
+        ],
+        "summary": "Получить всех предков человека",
         "responses": {
           "200": {
-            "description": "Люди без повторов по возрастанию ID",
+            "description": "Все предки через поколения без повторов по возрастанию ID",
             "content": {
               "application/json": {
                 "schema": {
@@ -439,11 +490,11 @@
           "404": {
             "$ref": "#/components/responses/Error404"
           },
-          "500": {
-            "$ref": "#/components/responses/Error500"
-          },
           "405": {
             "$ref": "#/components/responses/Error405"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
           }
         }
       }
@@ -455,10 +506,12 @@
         "name": "id",
         "in": "path",
         "required": true,
+        "description": "Положительный целочисленный идентификатор записи",
         "schema": {
           "type": "integer",
           "format": "int64",
-          "minimum": 1
+          "minimum": 1,
+          "example": 1
         }
       }
     },
@@ -474,6 +527,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
+            "example": "Айжан",
             "description": "Крайние пробелы удаляются. Пустое имя и нулевой символ запрещены."
           }
         }
@@ -489,12 +543,14 @@
           "id": {
             "type": "integer",
             "format": "int64",
-            "minimum": 1
+            "minimum": 1,
+            "example": 1
           },
           "name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
+            "example": "Айжан",
             "description": "Крайние пробелы удаляются. Пустое имя и нулевой символ запрещены."
           }
         }
@@ -510,12 +566,14 @@
           "parent_id": {
             "type": "integer",
             "format": "int64",
-            "minimum": 1
+            "minimum": 1,
+            "example": 1
           },
           "child_id": {
             "type": "integer",
             "format": "int64",
-            "minimum": 1
+            "minimum": 1,
+            "example": 2
           }
         }
       },
@@ -531,17 +589,20 @@
           "id": {
             "type": "integer",
             "format": "int64",
-            "minimum": 1
+            "minimum": 1,
+            "example": 1
           },
           "parent_id": {
             "type": "integer",
             "format": "int64",
-            "minimum": 1
+            "minimum": 1,
+            "example": 1
           },
           "child_id": {
             "type": "integer",
             "format": "int64",
-            "minimum": 1
+            "minimum": 1,
+            "example": 2
           }
         }
       },
@@ -553,7 +614,8 @@
         "additionalProperties": false,
         "properties": {
           "error": {
-            "type": "string"
+            "type": "string",
+            "example": "запись не найдена"
           }
         }
       }
@@ -579,8 +641,8 @@
           }
         }
       },
-      "Error500": {
-        "description": "Внутренняя ошибка сервера",
+      "Error405": {
+        "description": "Метод не поддерживается",
         "content": {
           "application/json": {
             "schema": {
@@ -589,8 +651,8 @@
           }
         }
       },
-      "Error405": {
-        "description": "Метод не поддерживается",
+      "Error500": {
+        "description": "Внутренняя ошибка сервера",
         "content": {
           "application/json": {
             "schema": {

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Genealogy Graph API — Swagger UI</title>
+  <link rel="icon" type="image/png" href="assets/favicon-32x32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="assets/favicon-16x16.png" sizes="16x16">
+  <link rel="stylesheet" href="assets/swagger-ui.css">
+  <link rel="stylesheet" href="assets/index.css">
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="assets/swagger-ui-bundle.js"></script>
+  <script>
+    SwaggerUIBundle({
+      dom_id: "#swagger-ui",
+      url: "openapi.json",
+      presets: [SwaggerUIBundle.presets.apis],
+      validatorUrl: null,
+      deepLinking: true,
+      displayRequestDuration: true
+    });
+  </script>
+</body>
+</html>
